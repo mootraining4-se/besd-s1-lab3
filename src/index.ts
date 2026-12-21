@@ -1,5 +1,7 @@
 import express, {Request, Response, NextFunction} from 'express';
 import { requestLogger } from './middlewares/logger.middleware';
+import { globalErrorHandler } from './middlewares/error.middleware';
+import { AppError } from './types/item.types';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +27,13 @@ app.get('/api', (req: Request, res: Response) => {
 app.get('/', (req: Request, res: Response) => {
     res.send('Welcome to LAB3 API.');
 });
+
+// 404 Route fallback
+app.use((req:Request, _res: Response, next: NextFunction) => {
+    next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
+});
+
+app.use(globalErrorHandler);
 
 
 app.listen(PORT, () => {
